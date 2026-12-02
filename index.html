@@ -184,9 +184,9 @@ body.modal-open{overflow:hidden}.button{border:0;cursor:pointer;font-family:inhe
 </ol>
 <h2>2. Open the project</h2>
 <ol>
-<li>Tap the TC48 project card to open its payment option.</li>
-<li>Tap <strong>Pay ₹10</strong> and complete payment through Razorpay.</li>
-<li>After the payment is verified, the project and font links will appear. If payment fails or is cancelled, no links will be unlocked.</li>
+<li>Tap the <strong>Project</strong> button on the project card.</li>
+<li>A popup will show the available project and font links.</li>
+<li>Tap <strong>Project</strong> in the popup. Your device may ask you to open the link with Alight Motion.</li>
 <li>Choose Alight Motion and follow the prompts in the app to import or open the project.</li>
 </ol>
 <h2>3. Download required fonts</h2>
@@ -268,9 +268,10 @@ body.modal-open{overflow:hidden}.button{border:0;cursor:pointer;font-family:inhe
   </nav>
 </footer>
 </main></div>
+<script src="projects.js"></script>
 <script src="projects2.js"></script>
 <script>
-const projects = [...(window.PROJECTS_PART1 || []), ...(window.PROJECTS_PART2 || [])];
+const projects = [...window.PROJECTS_PART1, ...window.PROJECTS_PART2];
 function getFonts(p){
   if(Array.isArray(p.fonts)) return p.fonts.filter(Boolean);
   if(typeof p.fonts === "string" && p.fonts.trim()) return [p.fonts];
@@ -468,7 +469,7 @@ try { render(); } catch (e) {
   <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <button class="modal-close" type="button" onclick="closeProjectPopup()" aria-label="Close">×</button>
     <h3 id="modalTitle">Project</h3>
-    <div class="modal-section-title">Unlock Project · ₹10 + Fonts</div>
+    <div class="modal-section-title">Project & Fonts</div>
     <div class="modal-links" id="modalLinks"></div>
   </div>
 </div>
@@ -521,7 +522,5 @@ document.addEventListener("keydown",function(e){
   window.addEventListener("load", function(){ renderPage(false); });
 })();
 </script>
-<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
-<script src="payment-integration.js"></script>
 </body>
 </html>
