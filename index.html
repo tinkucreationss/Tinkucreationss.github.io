@@ -268,6 +268,7 @@ body.modal-open{overflow:hidden}.button{border:0;cursor:pointer;font-family:inhe
   </nav>
 </footer>
 </main></div>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 <script src="projects.js"></script>
 <script src="projects2.js"></script>
 <script>
@@ -301,88 +302,45 @@ function openInAlightMotion(index){
   window.location.href = url;
 }
 
+// IKKADA mee Razorpay Key ID pettandi (Key Secret eppudu pettakandi)
+const RZP_KEY_ID = "rzp_live_U7fMsoa6T8kFDF";
+const INSTA_DM = "https://ig.me/m/tinku_creationss";
+const paidMemory = {};
+function getPaid(code){ try { return localStorage.getItem("paid_"+code) || paidMemory[code]; } catch(e) { return paidMemory[code]; } }
+function setPaid(code,id){ paidMemory[code]=id; try { localStorage.setItem("paid_"+code,id); } catch(e) {} }
+
 function openProjectPopup(index){
-  const p = projects[index];
-  if (!p) return;
-
-  const modal = document.getElementById("projectModal");
-  const modalLinks = document.getElementById("modalLinks");
-  const projectCode = p.code || "Not available";
-  if (!modal || !modalLinks) return;
-
-  document.getElementById("modalTitle").textContent =
-    p.code ? `${p.code} — ${p.title || "Project"}` : (p.title || "Project");
-  modalLinks.replaceChildren();
-
-  const addText = (tag, text, css) => {
-    const el = document.createElement(tag);
-    el.textContent = text;
-    if (css) el.style.cssText = css;
-    modalLinks.appendChild(el);
-    return el;
-  };
-
-  addText("p", "Price: ₹10",
-    "font-size:16px;font-weight:800;color:#1f2937;margin:0 0 8px");
-
-  addText("p", "Your Project Code",
-    "font-size:12px;color:#687386;margin:0 0 4px");
-
-  addText("div", projectCode,
-    "font-size:21px;font-weight:800;letter-spacing:1px;color:#008fbd;background:#eefaff;border:1px dashed #008fbd;border-radius:12px;padding:10px;margin-bottom:12px");
-
-  addText("p",
-    'Tap “Pay ₹10” and enter this exact Project Code in the “Project Code” field on Razorpay. After payment, send your payment screenshot and this code to TinkuCreationss. Delivery is verified manually.',
-    "font-size:13px;line-height:1.55;color:#4b5563;text-align:left;margin:0 0 14px");
-
-  const pay = document.createElement("a");
-  pay.className = "modal-button";
-  pay.href = "https://rzp.io/rzp/aTPOl2e";
-  pay.target = "_blank";
-  pay.rel = "noopener noreferrer";
-  pay.textContent = "Pay ₹10 ↗";
-  modalLinks.appendChild(pay);
-
-  // Keep the existing project and font resources available in the popup.
-  if (p.link) {
-    const projectLink = document.createElement("a");
-    projectLink.className = "modal-button";
-    projectLink.href = p.link;
-    projectLink.textContent = "Open Project";
-    projectLink.style.marginTop = "2px";
-    projectLink.addEventListener("click", event => {
-      event.preventDefault();
-      openInAlightMotion(index);
-    });
-    modalLinks.appendChild(projectLink);
+  const p=projects[index];
+  const box=document.getElementById("modalLinks");
+  document.getElementById("modalTitle").textContent=`${p.code} — ${p.title}`;
+  const paymentId=getPaid(p.code);
+  if(!paymentId){
+    box.innerHTML='<button class="modal-button" type="button" id="payButton">Pay ₹10</button>';
+    document.getElementById("payButton").onclick=()=>startPayment(index);
+  } else {
+    const msg=`Done, I have paid 10 rupees for this template ${p.code}. So send me project and fonts links. Payment ID: ${paymentId}`;
+    box.innerHTML='<p style="font-size:14px">✅ Payment done. Message copy chesi Instagram lo paste chesi pampandi.</p><p id="dmText" style="font-size:14px;background:#f0f6ff;padding:10px;border-radius:8px;user-select:all"></p><button class="modal-button" type="button" id="dmButton">Copy message &amp; open Instagram ↗</button>';
+    document.getElementById("dmText").textContent=msg;
+    document.getElementById("dmButton").onclick=()=>{
+      if(navigator.clipboard) navigator.clipboard.writeText(msg).catch(()=>{});
+      window.open(INSTA_DM,"_blank","noopener");
+    };
   }
-
-  const fonts = getFonts(p);
-  if (fonts.length) {
-    addText("p", "Required Fonts",
-      "font-size:12px;text-transform:uppercase;letter-spacing:.7px;color:#8a94a6;margin:12px 0 0");
-    fonts.forEach((font, fontIndex) => {
-      if (typeof font !== "string" || !font.trim()) return;
-      const fontLink = document.createElement("a");
-      fontLink.className = "modal-button";
-      fontLink.href = font;
-      fontLink.target = "_blank";
-      fontLink.rel = "noopener noreferrer";
-      fontLink.textContent = `Download Font ${fontIndex + 1}`;
-      modalLinks.appendChild(fontLink);
-    });
-  }
-
-  modal.classList.add("show");
-  modal.setAttribute("aria-hidden", "false");
+  document.getElementById("projectModal").classList.add("show");
   document.body.classList.add("modal-open");
 }
+function startPayment(index){
+  const code=projects[index].code;
+  if(!RZP_KEY_ID.startsWith("rzp_")){ alert("Razorpay Key ID inka add cheyaledu."); return; }
+  if(!window.Razorpay){ alert("Payment load kaaledu. Page refresh cheyandi."); return; }
+  new Razorpay({
+    key: RZP_KEY_ID, amount: 1000, currency: "INR",
+    name: "TinkuCreationss", description: "Template " + code, notes: {template: code},
+    handler: res => { setPaid(code, res.razorpay_payment_id); openProjectPopup(index); }
+  }).open();
+}
 function closeProjectPopup(){
-  const modal = document.getElementById("projectModal");
-  if (modal) {
-    modal.classList.remove("show");
-    modal.setAttribute("aria-hidden", "true");
-  }
+  document.getElementById("projectModal").classList.remove("show");
   document.body.classList.remove("modal-open");
 }
 let videoAutoplayObserver = null;
@@ -502,9 +460,7 @@ function render(){
   const search = document.getElementById("search");
   const q = search ? search.value.toLowerCase().trim() : "";
   currentFilteredProjects = projects.map((p,i)=>({p,i}))
-    .filter(({p}) => !q ||
-      String(p.title || "").toLowerCase().includes(q) ||
-      String(p.code || "").toLowerCase().includes(q))
+    .filter(({p}) => !q || p.title.toLowerCase().includes(q) || p.code.toLowerCase().includes(q))
     .sort((a,b) => {
       const na = parseInt((a.p.code || "").replace(/\D/g,""),10) || 0;
       const nb = parseInt((b.p.code || "").replace(/\D/g,""),10) || 0;
@@ -513,10 +469,10 @@ function render(){
   const shown = currentFilteredProjects.slice(0, visibleProjectCount);
   document.getElementById("grid").innerHTML = shown.map(({p,i}) => `
     <article class="card">
-      <div class="preview">${p.video ? `<video muted loop playsinline webkit-playsinline preload="none" poster="${p.images && p.images[0] ? p.images[0] : ""}" aria-label="${p.title || "Project"} preview" style="width:100%;height:100%;object-fit:contain;display:block;background:#000"><source data-src="${p.video}" type="video/mp4">Your browser does not support video playback.</video><button class="video-sound-toggle" type="button" onclick="toggleVideoSound(event)" aria-label="Enable video sound">🔇</button>` : (Array.isArray(p.images) ? p.images : []).map(x=>`<img src="${x}" alt="${p.title || "Project"}" loading="lazy">`).join("")}</div>
+      <div class="preview">${p.video ? `<video muted loop playsinline webkit-playsinline preload="none" poster="${p.images && p.images[0] ? p.images[0] : ""}" aria-label="${p.title} preview" style="width:100%;height:100%;object-fit:contain;display:block;background:#000"><source data-src="${p.video}" type="video/mp4">Your browser does not support video playback.</video><button class="video-sound-toggle" type="button" onclick="toggleVideoSound(event)" aria-label="Enable video sound">🔇</button>` : p.images.map(x=>`<img src="${x}" alt="${p.title}" loading="lazy">`).join("")}</div>
       <div class="card-body">
-        <div class="title">${p.title || p.code || "Project"}</div>
-        <div class="buttons"><button class="button" type="button" onclick="openProjectPopup(${i})">Project</button></div>
+        <div class="title">${p.title}</div>
+        <div class="buttons"><button class="button" type="button" onclick="openProjectPopup(${i})">Project · Pay ₹10</button></div>
       </div>
     </article>
   `).join("") || '<p style="text-align:center;color:#777">No projects found.</p>';
@@ -539,7 +495,7 @@ try { render(); } catch (e) {
   <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <button class="modal-close" type="button" onclick="closeProjectPopup()" aria-label="Close">×</button>
     <h3 id="modalTitle">Project</h3>
-    <div class="modal-section-title">Payment & Delivery</div>
+    <div class="modal-section-title">Project & Fonts</div>
     <div class="modal-links" id="modalLinks"></div>
   </div>
 </div>
