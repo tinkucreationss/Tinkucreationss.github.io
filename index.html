@@ -548,5 +548,25 @@ document.addEventListener("keydown",function(e){
   window.addEventListener("load", function(){ renderPage(false); });
 })();
 </script>
+<!-- Open in Chrome for Instagram users -->
+<div id="chromeBox" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:2147483647;align-items:center;justify-content:center;flex-direction:column;padding:24px;text-align:center;color:#fff;font-family:sans-serif">
+  <h2 style="color:#fff">Open in Chrome to Pay</h2>
+  <p>UPI apps may not open inside Instagram.</p>
+  <a id="chromeBtn" style="background:#1a73e8;color:#fff;padding:14px 28px;border-radius:10px;text-decoration:none;font-size:18px">Open in Chrome</a>
+  <p id="chromeClose" style="margin-top:24px;text-decoration:underline">Continue here</p>
+</div>
+<script>
+(function () {
+  var ua = navigator.userAgent;
+  if (!/Instagram/i.test(ua) || !/Android/i.test(ua)) return;
+  var box = document.getElementById('chromeBox');
+  document.getElementById('chromeBtn').href =
+    'intent://' + location.host + location.pathname + location.search +
+    '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' +
+    encodeURIComponent(location.href) + ';end';
+  document.getElementById('chromeClose').onclick = function () { box.style.display = 'none'; };
+  box.style.display = 'flex';
+})();
+</script>
 </body>
 </html>
