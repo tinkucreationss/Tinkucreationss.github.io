@@ -561,12 +561,27 @@ document.addEventListener("keydown",function(e){
   var ua = navigator.userAgent;
   if (!/Instagram/i.test(ua) || !/Android/i.test(ua)) return;
   var box = document.getElementById('chromeBox');
-  document.getElementById('chromeBtn').href =
+  var params = new URLSearchParams(location.search);
+  // Came back here because Chrome is not installed: stay in Instagram, no popup.
+  if (params.get('inapp') === '1') return;
+  params.set('inapp', '1');
+  var fallback = location.origin + location.pathname + '?' + params.toString() + location.hash;
+  var intentUrl =
     'intent://' + location.host + location.pathname + location.search +
     '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' +
-    encodeURIComponent(location.href) + ';end';
+    encodeURIComponent(fallback) + ';end';
+  document.getElementById('chromeBtn').href = intentUrl;
   document.getElementById('chromeClose').onclick = function () { box.style.display = 'none'; };
-  box.style.display = 'flex';
+
+  // Open Chrome automatically, no tap needed.
+  var leftPage = false;
+  document.addEventListener('visibilitychange', function () { if (document.hidden) leftPage = true; });
+  window.location.href = intentUrl;
+
+  // Only if Instagram blocked the automatic switch, show the button as a backup.
+  setTimeout(function () {
+    if (!leftPage && !document.hidden) box.style.display = 'flex';
+  }, 1500);
 })();
 </script>
 </body>
