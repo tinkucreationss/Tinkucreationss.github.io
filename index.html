@@ -271,7 +271,7 @@ body.modal-open{overflow:hidden}.button{border:0;cursor:pointer;font-family:inhe
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 <script src="projects.js"></script>
 <script src="projects2.js"></script>
-<script src="projects3.js?v=2"></script>
+<script src="projects3.js?v=3"></script>
 <script>
 const projects = [...window.PROJECTS_PART1, ...window.PROJECTS_PART2, ...(window.PROJECTS_PART3 || [])];
 function getFonts(p){
@@ -549,6 +549,16 @@ document.addEventListener("keydown",function(e){
   window.addEventListener("load", function(){ renderPage(false); });
 })();
 </script>
+<!-- Direct payment link: https://tinkucreationss.github.io/?open=TC55 opens that project's payment window -->
+<script>
+window.addEventListener('load', function () {
+  var code = new URLSearchParams(location.search).get('open');
+  if (!code || typeof projects === 'undefined') return;
+  code = code.trim().toUpperCase();
+  var idx = projects.findIndex(function (p) { return (p.code || '').toUpperCase() === code; });
+  if (idx >= 0) setTimeout(function () { openProjectPopup(idx); }, 300);
+});
+</script>
 <!-- Open in Chrome for Instagram users -->
 <div id="chromeBox" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:2147483647;align-items:center;justify-content:center;flex-direction:column;padding:24px;text-align:center;color:#fff;font-family:sans-serif">
   <h2 style="color:#fff">Open in Chrome to Pay</h2>
@@ -565,7 +575,7 @@ document.addEventListener("keydown",function(e){
   // Came back here because Chrome is not installed: stay in Instagram, no popup.
   if (params.get('inapp') === '1') return;
   params.set('inapp', '1');
-  var fallback = location.origin + location.pathname + '?' + params.toString() + location.hash;
+  var fallback = location.origin + location.pathname + '?' + params.toString();
   var intentUrl =
     'intent://' + location.host + location.pathname + location.search +
     '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' +
@@ -573,12 +583,12 @@ document.addEventListener("keydown",function(e){
   document.getElementById('chromeBtn').href = intentUrl;
   document.getElementById('chromeClose').onclick = function () { box.style.display = 'none'; };
 
-  // Open Chrome automatically, no tap needed.
+  // Try to open Chrome automatically.
   var leftPage = false;
   document.addEventListener('visibilitychange', function () { if (document.hidden) leftPage = true; });
-  window.location.href = intentUrl;
+  try { window.location.href = intentUrl; } catch (e) {}
 
-  // Only if Instagram blocked the automatic switch, show the button as a backup.
+  // If Instagram blocked it, show the popup.
   setTimeout(function () {
     if (!leftPage && !document.hidden) box.style.display = 'flex';
   }, 1500);
