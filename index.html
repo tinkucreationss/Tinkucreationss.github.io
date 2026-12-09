@@ -316,10 +316,10 @@ function openProjectPopup(index){
   document.getElementById("modalTitle").textContent=`${p.code} — ${p.title}`;
   const paymentId=getPaid(p.code);
   if(!paymentId){
-    box.innerHTML='<button class="modal-button" type="button" id="payButton">Pay ₹10</button>';
+    box.innerHTML='<button class="modal-button" type="button" id="payButton">Pay ₹30</button>';
     document.getElementById("payButton").onclick=()=>startPayment(index);
   } else {
-    const msg=`Done, I have paid 10 rupees for this template ${p.code}. So send me project and fonts links. Payment ID: ${paymentId}`;
+    const msg=`Done, I have paid 30 rupees for this template ${p.code}. So send me project and fonts links. Payment ID: ${paymentId}`;
     box.innerHTML='<p style="font-size:14px">✅ Payment done. Message copy chesi Instagram lo paste chesi pampandi.</p><p id="dmText" style="font-size:14px;background:#f0f6ff;padding:10px;border-radius:8px;user-select:all"></p><button class="modal-button" type="button" id="dmButton">Copy message &amp; open Instagram ↗</button>';
     document.getElementById("dmText").textContent=msg;
     document.getElementById("dmButton").onclick=()=>{
@@ -335,7 +335,7 @@ function startPayment(index){
   if(!RZP_KEY_ID.startsWith("rzp_")){ alert("Razorpay Key ID inka add cheyaledu."); return; }
   if(!window.Razorpay){ alert("Payment load kaaledu. Page refresh cheyandi."); return; }
   new Razorpay({
-    key: RZP_KEY_ID, amount: 1000, currency: "INR",
+    key: RZP_KEY_ID, amount: 3000, currency: "INR",
     name: "TinkuCreationss", description: "Template " + code, notes: {template: code},
     handler: res => { setPaid(code, res.razorpay_payment_id); openProjectPopup(index); }
   }).open();
@@ -473,7 +473,7 @@ function render(){
       <div class="preview">${p.video ? `<video muted loop playsinline webkit-playsinline preload="none" poster="${p.images && p.images[0] ? p.images[0] : ""}" aria-label="${p.title} preview" style="width:100%;height:100%;object-fit:contain;display:block;background:#000"><source data-src="${p.video}" type="video/mp4">Your browser does not support video playback.</video><button class="video-sound-toggle" type="button" onclick="toggleVideoSound(event)" aria-label="Enable video sound">🔇</button>` : p.images.map(x=>`<img src="${x}" alt="${p.title}" loading="lazy">`).join("")}</div>
       <div class="card-body">
         <div class="title">${p.title}</div>
-        <div class="buttons"><button class="button" type="button" onclick="openProjectPopup(${i})">Project · Pay ₹10</button></div>
+        <div class="buttons"><button class="button" type="button" onclick="openProjectPopup(${i})">Project · Pay ₹30</button></div>
       </div>
     </article>
   `).join("") || '<p style="text-align:center;color:#777">No projects found.</p>';
