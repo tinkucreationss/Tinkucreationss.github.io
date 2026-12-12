@@ -304,15 +304,9 @@ function openInAlightMotion(index){
 
 function openProjectPopup(index){
   const p=projects[index];
-  const fonts=getFonts(p);
-  const modal=document.getElementById("projectModal");
-  document.getElementById("modalTitle").textContent=p.code ? `${p.code} — ${p.title}` : p.title;
-  const links=[];
-  if(p.link) links.push(`<button class="modal-button" type="button" onclick="openInAlightMotion(${index})">Project ↗</button>`);
-  fonts.forEach((font,i)=>links.push(`<a class="modal-button" href="${font}" ${String(font).startsWith("data:") ? `download="VIRUST.ttf"` : `target="_blank" rel="noopener"`}>Font ${i+1} ↗</a>`));
-  document.getElementById("modalLinks").innerHTML=links.length ? links.join("") : '<span class="no-links">Links will appear here.</span>';
-  modal.classList.add("show");
-  document.body.classList.add("modal-open");
+  if(!p) return;
+  const code=p.code || "";
+  window.location.href = `project.html?code=${encodeURIComponent(code)}`;
 }
 function closeProjectPopup(){
   document.getElementById("projectModal").classList.remove("show");
