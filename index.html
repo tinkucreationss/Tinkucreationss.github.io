@@ -268,12 +268,11 @@ body.modal-open{overflow:hidden}.button{border:0;cursor:pointer;font-family:inhe
   </nav>
 </footer>
 </main></div>
-<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 <script src="projects.js"></script>
 <script src="projects2.js"></script>
-<script src="projects3.js?v=4"></script>
+<script src="projects3.js"></script>
 <script>
-const projects = [...window.PROJECTS_PART1, ...window.PROJECTS_PART2, ...(window.PROJECTS_PART3 || [])];
+const projects = [...window.PROJECTS_PART1, ...window.PROJECTS_PART2, ...window.PROJECTS_PART3];
 function getFonts(p){
   if(Array.isArray(p.fonts)) return p.fonts.filter(Boolean);
   if(typeof p.fonts === "string" && p.fonts.trim()) return [p.fonts];
@@ -303,42 +302,17 @@ function openInAlightMotion(index){
   window.location.href = url;
 }
 
-// IKKADA mee Razorpay Key ID pettandi (Key Secret eppudu pettakandi)
-const RZP_KEY_ID = "rzp_live_U7fMsoa6T8kFDF";
-const INSTA_DM = "https://ig.me/m/tinku_creationss";
-const paidMemory = {};
-function getPaid(code){ try { return localStorage.getItem("paid_"+code) || paidMemory[code]; } catch(e) { return paidMemory[code]; } }
-function setPaid(code,id){ paidMemory[code]=id; try { localStorage.setItem("paid_"+code,id); } catch(e) {} }
-
 function openProjectPopup(index){
   const p=projects[index];
-  const box=document.getElementById("modalLinks");
-  document.getElementById("modalTitle").textContent=`${p.code} — ${p.title}`;
-  const paymentId=getPaid(p.code);
-  if(!paymentId){
-    box.innerHTML='<button class="modal-button" type="button" id="payButton">Pay ₹30</button>';
-    document.getElementById("payButton").onclick=()=>startPayment(index);
-  } else {
-    const msg=`Done, I have paid 30 rupees for this template ${p.code}. So send me project and fonts links. Payment ID: ${paymentId}`;
-    box.innerHTML='<p style="font-size:14px">✅ Payment done. Message copy chesi Instagram lo paste chesi pampandi.</p><p id="dmText" style="font-size:14px;background:#f0f6ff;padding:10px;border-radius:8px;user-select:all"></p><button class="modal-button" type="button" id="dmButton">Copy message &amp; open Instagram ↗</button>';
-    document.getElementById("dmText").textContent=msg;
-    document.getElementById("dmButton").onclick=()=>{
-      if(navigator.clipboard) navigator.clipboard.writeText(msg).catch(()=>{});
-      window.open(INSTA_DM,"_blank","noopener");
-    };
-  }
-  document.getElementById("projectModal").classList.add("show");
+  const fonts=getFonts(p);
+  const modal=document.getElementById("projectModal");
+  document.getElementById("modalTitle").textContent=p.code ? `${p.code} — ${p.title}` : p.title;
+  const links=[];
+  if(p.link) links.push(`<button class="modal-button" type="button" onclick="openInAlightMotion(${index})">Project ↗</button>`);
+  fonts.forEach((font,i)=>links.push(`<a class="modal-button" href="${font}" ${String(font).startsWith("data:") ? `download="VIRUST.ttf"` : `target="_blank" rel="noopener"`}>Font ${i+1} ↗</a>`));
+  document.getElementById("modalLinks").innerHTML=links.length ? links.join("") : '<span class="no-links">Links will appear here.</span>';
+  modal.classList.add("show");
   document.body.classList.add("modal-open");
-}
-function startPayment(index){
-  const code=projects[index].code;
-  if(!RZP_KEY_ID.startsWith("rzp_")){ alert("Razorpay Key ID inka add cheyaledu."); return; }
-  if(!window.Razorpay){ alert("Payment load kaaledu. Page refresh cheyandi."); return; }
-  new Razorpay({
-    key: RZP_KEY_ID, amount: 3000, currency: "INR",
-    name: "TinkuCreationss", description: "Template " + code, notes: {template: code},
-    handler: res => { setPaid(code, res.razorpay_payment_id); openProjectPopup(index); }
-  }).open();
 }
 function closeProjectPopup(){
   document.getElementById("projectModal").classList.remove("show");
@@ -473,7 +447,7 @@ function render(){
       <div class="preview">${p.video ? `<video muted loop playsinline webkit-playsinline preload="none" poster="${p.images && p.images[0] ? p.images[0] : ""}" aria-label="${p.title} preview" style="width:100%;height:100%;object-fit:contain;display:block;background:#000"><source data-src="${p.video}" type="video/mp4">Your browser does not support video playback.</video><button class="video-sound-toggle" type="button" onclick="toggleVideoSound(event)" aria-label="Enable video sound">🔇</button>` : p.images.map(x=>`<img src="${x}" alt="${p.title}" loading="lazy">`).join("")}</div>
       <div class="card-body">
         <div class="title">${p.title}</div>
-        <div class="buttons"><button class="button" type="button" onclick="openProjectPopup(${i})">Project · Pay ₹30</button></div>
+        <div class="buttons"><button class="button" type="button" onclick="openProjectPopup(${i})">Project</button></div>
       </div>
     </article>
   `).join("") || '<p style="text-align:center;color:#777">No projects found.</p>';
@@ -547,51 +521,6 @@ document.addEventListener("keydown",function(e){
   }
   window.addEventListener("hashchange", function(){ renderPage(true); });
   window.addEventListener("load", function(){ renderPage(false); });
-})();
-</script>
-<!-- Direct payment link: https://tinkucreationss.github.io/?open=TC55 opens that project's payment window -->
-<script>
-window.addEventListener('load', function () {
-  var code = new URLSearchParams(location.search).get('open');
-  if (!code || typeof projects === 'undefined') return;
-  code = code.trim().toUpperCase();
-  var idx = projects.findIndex(function (p) { return (p.code || '').toUpperCase() === code; });
-  if (idx >= 0) setTimeout(function () { openProjectPopup(idx); }, 300);
-});
-</script>
-<!-- Open in Chrome for Instagram users -->
-<div id="chromeBox" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:2147483647;align-items:center;justify-content:center;flex-direction:column;padding:24px;text-align:center;color:#fff;font-family:sans-serif">
-  <h2 style="color:#fff">Open in Chrome to Pay</h2>
-  <p>UPI apps may not open inside Instagram.</p>
-  <a id="chromeBtn" style="background:#1a73e8;color:#fff;padding:14px 28px;border-radius:10px;text-decoration:none;font-size:18px">Open in Chrome</a>
-  <p id="chromeClose" style="margin-top:24px;text-decoration:underline">Continue here</p>
-</div>
-<script>
-(function () {
-  var ua = navigator.userAgent;
-  if (!/Instagram/i.test(ua) || !/Android/i.test(ua)) return;
-  var box = document.getElementById('chromeBox');
-  var params = new URLSearchParams(location.search);
-  // Came back here because Chrome is not installed: stay in Instagram, no popup.
-  if (params.get('inapp') === '1') return;
-  params.set('inapp', '1');
-  var fallback = location.origin + location.pathname + '?' + params.toString();
-  var intentUrl =
-    'intent://' + location.host + location.pathname + location.search +
-    '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' +
-    encodeURIComponent(fallback) + ';end';
-  document.getElementById('chromeBtn').href = intentUrl;
-  document.getElementById('chromeClose').onclick = function () { box.style.display = 'none'; };
-
-  // Try to open Chrome automatically.
-  var leftPage = false;
-  document.addEventListener('visibilitychange', function () { if (document.hidden) leftPage = true; });
-  try { window.location.href = intentUrl; } catch (e) {}
-
-  // If Instagram blocked it, show the popup.
-  setTimeout(function () {
-    if (!leftPage && !document.hidden) box.style.display = 'flex';
-  }, 1500);
 })();
 </script>
 </body>
